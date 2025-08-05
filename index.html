@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeddingPro Buku Saku Fotografer</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-btn.active {
+            @apply bg-purple-600 text-white shadow-md;
+        }
+        .dropdown-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .dropdown-content.open {
+            max-height: 1500px; /* Increased max-height for longer content */
+            transition: max-height 0.5s ease-in;
+        }
+        .rotate-180 {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-100 to-gray-200 text-gray-800 p-4 min-h-screen flex items-center justify-center">
+
+    <div class="container mx-auto p-4 md:p-6 bg-white shadow-xl rounded-2xl max-w-2xl">
+        
+        <!-- App Header -->
+        <header class="text-center mb-6 md:mb-8">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-purple-700 mb-1">WeddingPro Buku Saku Fotografer</h1>
+            <p class="text-sm md:text-lg text-gray-600">Asisten digital bertenaga AI untuk alur kerja fotografi Anda</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="flex flex-wrap justify-center gap-2 md:gap-4 mb-6 md:mb-8">
+            <button id="shotlistTabBtn" class="tab-btn active px-4 py-2 text-sm md:px-6 md:py-2 rounded-full font-semibold transition duration-300">
+                Alat AI
+            </button>
+            <button id="settingsTabBtn" class="tab-btn px-4 py-2 text-sm md:px-6 md:py-2 rounded-full font-semibold bg-gray-200 text-gray-700 hover:bg-gray-300 transition duration-300">
+                Pengaturan API
+            </button>
+        </div>
+
+        <!-- Main App Body (Tab Content) -->
+        <main>
+            
+            <!-- Content: AI Tools -->
+            <div id="shotlistContent" class="tab-content space-y-4">
+
+                <!-- Dropdown: Automatic Shotlist Ideas -->
+                <div class="bg-white rounded-xl shadow-lg border-t-4 border-purple-500 overflow-hidden">
+                    <button class="dropdown-toggle w-full p-4 flex justify-between items-center bg-purple-100 text-purple-800 font-bold text-lg md:text-xl focus:outline-none">
+                        <span>Ide Shotlist Otomatis ✨</span>
+                        <svg class="w-6 h-6 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="dropdown-content p-4 md:p-6 space-y-4">
+                        <p class="text-xs md:text-sm text-gray-600">Masukkan detail pernikahan untuk mendapatkan ide daftar foto yang unik.</p>
+                        <textarea id="promptInput" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 resize-none text-sm" rows="4" placeholder="Contoh: Foto Beauty, Prosesi Akad Nikah, Pose Pengantin, Dekorasi dan lain lain"></textarea>
+                        <button id="generateBtn" class="w-full bg-purple-600 text-white font-bold py-3 rounded-lg hover:bg-purple-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 text-sm md:text-base">
+                            Buat Shotlist & Tips ✨
+                        </button>
+                        <div id="loadingIndicator" class="mt-4 text-center text-purple-600 font-semibold hidden">
+                            <svg class="animate-spin h-5 w-5 mr-3 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Membuat ide shotlist...
+                        </div>
+                        <div id="generatedShotlist" class="mt-6 p-4 bg-purple-50 text-purple-800 rounded-lg hidden">
+                            <h3 class="font-semibold text-base md:text-lg mb-2">Shotlist Anda:</h3>
+                            <div id="generatedListItems" class="space-y-2 mb-6"></div>
+                            <h3 id="technicalTipsTitle" class="font-semibold text-base md:text-lg mb-2 mt-4 hidden">Tips Teknis:</h3>
+                            <ul id="technicalTipsItems" class="space-y-2"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropdown: Pose Idea Generator -->
+                <div class="bg-white rounded-xl shadow-lg border-t-4 border-yellow-500 overflow-hidden">
+                    <button class="dropdown-toggle w-full p-4 flex justify-between items-center bg-yellow-100 text-yellow-800 font-bold text-lg md:text-xl focus:outline-none">
+                        <span>Generator Ide Pose ✨</span>
+                        <svg class="w-6 h-6 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="dropdown-content p-4 md:p-6 space-y-4">
+                        <p class="text-xs md:text-sm text-gray-600">Masukkan detail pasangan dan lokasi untuk ide pose yang unik.</p>
+                        <textarea id="poseInput" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-yellow-500 focus:border-yellow-500 resize-none text-sm" rows="4" placeholder="Contoh: Pasangan romantis di tepi danau saat matahari terbenam."></textarea>
+                        <button id="generatePoseBtn" class="w-full bg-yellow-600 text-white font-bold py-3 rounded-lg hover:bg-yellow-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:ring-offset-2 text-sm md:text-base">
+                            Buat Ide Pose ✨
+                        </button>
+                        <div id="poseLoadingIndicator" class="mt-4 text-center text-yellow-600 font-semibold hidden">
+                            <svg class="animate-spin h-5 w-5 mr-3 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Membuat ide pose...
+                        </div>
+                        <div id="generatedPose" class="mt-6 p-4 bg-yellow-50 text-yellow-800 rounded-lg hidden">
+                            <h3 class="font-semibold text-base md:text-lg mb-2">Ide Pose Anda:</h3>
+                            <p id="poseText" class="text-sm md:text-base whitespace-pre-wrap"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropdown: Reels/TikTok Script Generator -->
+                <div class="bg-white rounded-xl shadow-lg border-t-4 border-pink-500 overflow-hidden">
+                    <button class="dropdown-toggle w-full p-4 flex justify-between items-center bg-pink-100 text-pink-800 font-bold text-lg md:text-xl focus:outline-none">
+                        <span>Generator Skrip Reels/TikTok ✨</span>
+                        <svg class="w-6 h-6 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="dropdown-content p-4 md:p-6 space-y-4">
+                        <p class="text-xs md:text-sm text-gray-600">Masukkan tema foto untuk mendapatkan ide skrip video pendek.</p>
+                        <textarea id="reelsInput" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500 resize-none text-sm" rows="4" placeholder="Contoh: Video transisi dari foto pre-wedding ke hari H."></textarea>
+                        <button id="generateReelsBtn" class="w-full bg-pink-600 text-white font-bold py-3 rounded-lg hover:bg-pink-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-offset-2 text-sm md:text-base">
+                            Buat Skrip ✨
+                        </button>
+                        <div id="reelsLoadingIndicator" class="mt-4 text-center text-pink-600 font-semibold hidden">
+                            <svg class="animate-spin h-5 w-5 mr-3 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Membuat skrip...
+                        </div>
+                        <div id="generatedReels" class="mt-6 p-4 bg-pink-50 text-pink-800 rounded-lg hidden">
+                            <h3 class="font-semibold text-base md:text-lg mb-2">Skrip Anda:</h3>
+                            <p id="reelsText" class="text-sm md:text-base whitespace-pre-wrap"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropdown: Automatic Editing Style Finder -->
+                <div class="bg-white rounded-xl shadow-lg border-t-4 border-red-500 overflow-hidden">
+                    <button class="dropdown-toggle w-full p-4 flex justify-between items-center bg-red-100 text-red-800 font-bold text-lg md:text-xl focus:outline-none">
+                        <span>Pencari Gaya Editing Otomatis ✨</span>
+                        <svg class="w-6 h-6 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="dropdown-content p-4 md:p-6 space-y-4">
+                        <p class="text-xs md:text-sm text-gray-600">Masukkan mood/tema untuk mendapatkan saran preset dan tips editing.</p>
+                        <textarea id="editingStyleInput" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 resize-none text-sm" rows="4" placeholder="Contoh: Foto pernikahan di hutan, mood rustic dan hangat."></textarea>
+                        <button id="generateEditingStyleBtn" class="w-full bg-red-600 text-white font-bold py-3 rounded-lg hover:bg-red-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 text-sm md:text-base">
+                            Cari Gaya Editing ✨
+                        </button>
+                        <div id="editingStyleLoadingIndicator" class="mt-4 text-center text-red-600 font-semibold hidden">
+                            <svg class="animate-spin h-5 w-5 mr-3 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Mencari gaya...
+                        </div>
+                        <div id="generatedEditingStyle" class="mt-6 p-4 bg-red-50 text-red-800 rounded-lg hidden">
+                            <h3 class="font-semibold text-base md:text-lg mb-2">Saran Gaya Editing:</h3>
+                            <p id="editingStyleText" class="text-sm md:text-base whitespace-pre-wrap"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dropdown: Event Planning Assistant -->
+                <div class="bg-white rounded-xl shadow-lg border-t-4 border-blue-500 overflow-hidden">
+                    <button class="dropdown-toggle w-full p-4 flex justify-between items-center bg-blue-100 text-blue-800 font-bold text-lg md:text-xl focus:outline-none">
+                        <span>Asisten Perencanaan Acara ✨</span>
+                        <svg class="w-6 h-6 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="dropdown-content p-4 md:p-6 space-y-4">
+                        <p class="text-xs md:text-sm text-gray-600">Masukkan detail acara untuk membuat timeline fotografi.</p>
+                        <textarea id="eventTimelineInput" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 resize-none text-sm" rows="4" placeholder="Contoh: Acara mulai jam 10:00, janji nikah jam 11:00, makan siang jam 13:00, sesi foto keluarga 14:00."></textarea>
+                        <button id="generateEventTimelineBtn" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 text-sm md:text-base">
+                            Buat Timeline ✨
+                        </button>
+                        <div id="eventTimelineLoadingIndicator" class="mt-4 text-center text-blue-600 font-semibold hidden">
+                            <svg class="animate-spin h-5 w-5 mr-3 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Membuat timeline...
+                        </div>
+                        <div id="generatedEventTimeline" class="mt-6 p-4 bg-blue-50 text-blue-800 rounded-lg hidden">
+                            <h3 class="font-semibold text-base md:text-lg mb-2">Timeline Fotografi:</h3>
+                            <p id="eventTimelineText" class="text-sm md:text-base whitespace-pre-wrap"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropdown: Vow/Speech Script Writer -->
+                <div class="bg-white rounded-xl shadow-lg border-t-4 border-green-500 overflow-hidden">
+                    <button class="dropdown-toggle w-full p-4 flex justify-between items-center bg-green-100 text-green-800 font-bold text-lg md:text-xl focus:outline-none">
+                        <span>Pembuat Skrip Vow/Pidato ✨</span>
+                        <svg class="w-6 h-6 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="dropdown-content p-4 md:p-6 space-y-4">
+                        <p class="text-xs md:text-sm text-gray-600">Masukkan beberapa poin kunci untuk membuat draf vow atau pidato.</p>
+                        <textarea id="vowInput" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 resize-none text-sm" rows="4" placeholder="Contoh: Mengenang masa-masa awal pacaran, berjanji untuk selalu mendukung, berterima kasih pada keluarga."></textarea>
+                        <button id="generateVowBtn" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 text-sm md:text-base">
+                            Buat Skrip Vow ✨
+                        </button>
+                        <div id="vowLoadingIndicator" class="mt-4 text-center text-green-600 font-semibold hidden">
+                            <svg class="animate-spin h-5 w-5 mr-3 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Membuat skrip...
+                        </div>
+                        <div id="generatedVow" class="mt-6 p-4 bg-green-50 text-green-800 rounded-lg hidden">
+                            <h3 class="font-semibold text-base md:text-lg mb-2">Skrip Anda:</h3>
+                            <p id="vowText" class="text-sm md:text-base whitespace-pre-wrap"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropdown: Culling Assistant -->
+                <div class="bg-white rounded-xl shadow-lg border-t-4 border-teal-500 overflow-hidden">
+                    <button class="dropdown-toggle w-full p-4 flex justify-between items-center bg-teal-100 text-teal-800 font-bold text-lg md:text-xl focus:outline-none">
+                        <span>Asisten Culling ✨</span>
+                        <svg class="w-6 h-6 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="dropdown-content p-4 md:p-6 space-y-4">
+                        <p class="text-xs md:text-sm text-gray-600">Masukkan kriteria foto untuk mendapatkan tips pemilihan yang cepat.</p>
+                        <textarea id="cullingInput" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 resize-none text-sm" rows="4" placeholder="Contoh: 'Saya ingin memilih foto-foto candid pengantin yang penuh tawa. Bagaimana cara memilihnya?'"></textarea>
+                        <button id="generateCullingBtn" class="w-full bg-teal-600 text-white font-bold py-3 rounded-lg hover:bg-teal-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 text-sm md:text-base">
+                            Dapatkan Tips Culling ✨
+                        </button>
+                        <div id="cullingLoadingIndicator" class="mt-4 text-center text-teal-600 font-semibold hidden">
+                            <svg class="animate-spin h-5 w-5 mr-3 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Mencari tips culling...
+                        </div>
+                        <div id="generatedCulling" class="mt-6 p-4 bg-teal-50 text-teal-800 rounded-lg hidden">
+                            <h3 class="font-semibold text-base md:text-lg mb-2">Tips Culling Anda:</h3>
+                            <p id="cullingText" class="text-sm md:text-base whitespace-pre-wrap"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropdown: Album Sequence Suggestion -->
+                <div class="bg-white rounded-xl shadow-lg border-t-4 border-cyan-500 overflow-hidden">
+                    <button class="dropdown-toggle w-full p-4 flex justify-between items-center bg-cyan-100 text-cyan-800 font-bold text-lg md:text-xl focus:outline-none">
+                        <span>Saran Urutan Album ✨</span>
+                        <svg class="w-6 h-6 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="dropdown-content p-4 md:p-6 space-y-4">
+                        <p class="text-xs md:text-sm text-gray-600">Masukkan momen-momen kunci untuk mendapatkan saran alur album foto.</p>
+                        <textarea id="albumSequenceInput" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-cyan-500 focus:border-cyan-500 resize-none text-sm" rows="4" placeholder="Contoh: Persiapan pengantin, janji nikah, resepsi malam hari, foto keluarga."></textarea>
+                        <button id="generateAlbumSequenceBtn" class="w-full bg-cyan-600 text-white font-bold py-3 rounded-lg hover:bg-cyan-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 text-sm md:text-base">
+                            Buat Urutan Album ✨
+                        </button>
+                        <div id="albumSequenceLoadingIndicator" class="mt-4 text-center text-cyan-600 font-semibold hidden">
+                            <svg class="animate-spin h-5 w-5 mr-3 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Membuat urutan album...
+                        </div>
+                        <div id="generatedAlbumSequence" class="mt-6 p-4 bg-cyan-50 text-cyan-800 rounded-lg hidden">
+                            <h3 class="font-semibold text-base md:text-lg mb-2">Saran Urutan Album:</h3>
+                            <p id="albumSequenceText" class="text-sm md:text-base whitespace-pre-wrap"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropdown: Client FAQ Generator -->
+                <div class="bg-white rounded-xl shadow-lg border-t-4 border-gray-400 overflow-hidden">
+                    <button class="dropdown-toggle w-full p-4 flex justify-between items-center bg-gray-200 text-gray-700 font-bold text-lg md:text-xl focus:outline-none">
+                        <span>Generator FAQ Klien ✨</span>
+                        <svg class="w-6 h-6 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="dropdown-content p-4 md:p-6 space-y-4">
+                        <p class="text-xs md:text-sm text-gray-600">Masukkan topik umum untuk membuat daftar FAQ profesional.</p>
+                        <textarea id="faqInput" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-gray-400 focus:border-gray-400 resize-none text-sm" rows="4" placeholder="Contoh: Pertanyaan tentang harga, pengiriman foto, dan hak cipta."></textarea>
+                        <button id="generateFaqBtn" class="w-full bg-gray-500 text-white font-bold py-3 rounded-lg hover:bg-gray-600 transition duration-300 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 text-sm md:text-base">
+                            Buat FAQ ✨
+                        </button>
+                        <div id="faqLoadingIndicator" class="mt-4 text-center text-gray-500 font-semibold hidden">
+                            <svg class="animate-spin h-5 w-5 mr-3 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Membuat FAQ...
+                        </div>
+                        <div id="generatedFaq" class="mt-6 p-4 bg-gray-100 text-gray-800 rounded-lg hidden">
+                            <h3 class="font-semibold text-base md:text-lg mb-2">Daftar FAQ:</h3>
+                            <p id="faqText" class="text-sm md:text-base whitespace-pre-wrap"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropdown: Photo Location Finder -->
+                <div class="bg-white rounded-xl shadow-lg border-t-4 border-rose-500 overflow-hidden">
+                    <button class="dropdown-toggle w-full p-4 flex justify-between items-center bg-rose-100 text-rose-800 font-bold text-lg md:text-xl focus:outline-none">
+                        <span>Pencari Lokasi Foto ✨</span>
+                        <svg class="w-6 h-6 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="dropdown-content p-4 md:p-6 space-y-4">
+                        <p class="text-xs md:text-sm text-gray-600">Masukkan deskripsi lokasi untuk mendapatkan saran lokasi yang relevan.</p>
+                        <textarea id="locationInput" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-rose-500 focus:border-rose-500 resize-none text-sm" rows="4" placeholder="Contoh: Lokasi foto pre-wedding di Bandung dengan pemandangan alam dan air terjun."></textarea>
+                        <button id="generateLocationBtn" class="w-full bg-rose-600 text-white font-bold py-3 rounded-lg hover:bg-rose-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 text-sm md:text-base">
+                            Cari Lokasi ✨
+                        </button>
+                        <div id="locationLoadingIndicator" class="mt-4 text-center text-rose-600 font-semibold hidden">
+                            <svg class="animate-spin h-5 w-5 mr-3 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Mencari lokasi...
+                        </div>
+                        <div id="generatedLocation" class="mt-6 p-4 bg-rose-50 text-rose-800 rounded-lg hidden">
+                            <h3 class="font-semibold text-base md:text-lg mb-2">Saran Lokasi:</h3>
+                            <p id="locationText" class="text-sm md:text-base whitespace-pre-wrap"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropdown: Color Palette Assistant -->
+                <div class="bg-white rounded-xl shadow-lg border-t-4 border-violet-500 overflow-hidden">
+                    <button class="dropdown-toggle w-full p-4 flex justify-between items-center bg-violet-100 text-violet-800 font-bold text-lg md:text-xl focus:outline-none">
+                        <span>Asisten Palet Warna ✨</span>
+                        <svg class="w-6 h-6 transform transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="dropdown-content p-4 md:p-6 space-y-4">
+                        <p class="text-xs md:text-sm text-gray-600">Masukkan tema foto untuk mendapatkan saran palet warna editing.</p>
+                        <textarea id="paletteInput" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500 resize-none text-sm" rows="4" placeholder="Contoh: Pernikahan di musim semi dengan bunga-bunga pastel."></textarea>
+                        <button id="generatePaletteBtn" class="w-full bg-violet-600 text-white font-bold py-3 rounded-lg hover:bg-violet-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 text-sm md:text-base">
+                            Buat Palet Warna ✨
+                        </button>
+                        <div id="paletteLoadingIndicator" class="mt-4 text-center text-violet-600 font-semibold hidden">
+                            <svg class="animate-spin h-5 w-5 mr-3 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Membuat palet warna...
+                        </div>
+                        <div id="generatedPalette" class="mt-6 p-4 bg-violet-50 text-violet-800 rounded-lg hidden">
+                            <h3 class="font-semibold text-base md:text-lg mb-2">Palet Warna:</h3>
+                            <p id="paletteText" class="text-sm md:text-base whitespace-pre-wrap"></p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Content: API Settings -->
+            <div id="settingsContent" class="tab-content hidden">
+                <div class="bg-white p-4 md:p-6 rounded-xl shadow-lg border-t-4 border-purple-500">
+                    <h2 class="text-xl md:text-2xl font-bold mb-4 text-purple-700">Pengaturan Kunci API Gemini</h2>
+                    <p class="text-xs md:text-sm text-gray-600 mb-4">Masukkan kunci API Gemini Anda di sini untuk menggunakan model dari akun Anda.</p>
+
+                    <div class="space-y-4 mb-6">
+                        <input type="password" id="apiKeyInput" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500 text-sm" placeholder="Masukkan kunci API Anda...">
+                        <button id="saveApiKeyBtn" class="w-full bg-purple-600 text-white font-bold py-3 rounded-lg hover:bg-purple-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 text-sm md:text-base">
+                            Simpan Kunci API
+                        </button>
+                        <div id="apiStatus" class="text-center text-sm font-semibold p-2 rounded-lg"></div>
+                    </div>
+
+                    <div class="mt-8 border-t border-gray-200 pt-6">
+                        <h3 class="text-base md:text-xl font-bold mb-2">Cara Mendapatkan Kunci API Gemini</h3>
+                        <ol class="list-decimal list-inside space-y-2 text-sm md:text-base text-gray-700">
+                            <li>Buka situs Google AI Studio di browser Anda: <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-blue-600 hover:underline">aistudio.google.com/app/apikey</a></li>
+                            <li>Masuk dengan akun Google Anda.</li>
+                            <li>Klik tombol "Create API key in new project".</li>
+                            <li>Salin kunci API yang muncul.</li>
+                            <li>Kembali ke aplikasi ini, tempel kunci API tersebut ke dalam kolom di atas, lalu klik "Simpan Kunci API".</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        // Get all necessary HTML elements
+        const shotlistTabBtn = document.getElementById('shotlistTabBtn');
+        const settingsTabBtn = document.getElementById('settingsTabBtn');
+        const shotlistContent = document.getElementById('shotlistContent');
+        const settingsContent = document.getElementById('settingsContent');
+        
+        const promptInput = document.getElementById('promptInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const generatedShotlistDiv = document.getElementById('generatedShotlist');
+        const generatedListItems = document.getElementById('generatedListItems');
+        const technicalTipsTitle = document.getElementById('technicalTipsTitle');
+        const technicalTipsItems = document.getElementById('technicalTipsItems');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const saveApiKeyBtn = document.getElementById('saveApiKeyBtn');
+        const apiStatusDiv = document.getElementById('apiStatus');
+
+        const poseInput = document.getElementById('poseInput');
+        const generatePoseBtn = document.getElementById('generatePoseBtn');
+        const poseLoadingIndicator = document.getElementById('poseLoadingIndicator');
+        const generatedPoseDiv = document.getElementById('generatedPose');
+        const poseText = document.getElementById('poseText');
+
+        const reelsInput = document.getElementById('reelsInput');
+        const generateReelsBtn = document.getElementById('generateReelsBtn');
+        const reelsLoadingIndicator = document.getElementById('reelsLoadingIndicator');
+        const generatedReelsDiv = document.getElementById('generatedReels');
+        const reelsText = document.getElementById('reelsText');
+
+        const editingStyleInput = document.getElementById('editingStyleInput');
+        const generateEditingStyleBtn = document.getElementById('generateEditingStyleBtn');
+        const editingStyleLoadingIndicator = document.getElementById('editingStyleLoadingIndicator');
+        const generatedEditingStyleDiv = document.getElementById('generatedEditingStyle');
+        const editingStyleText = document.getElementById('editingStyleText');
+        
+        const eventTimelineInput = document.getElementById('eventTimelineInput');
+        const generateEventTimelineBtn = document.getElementById('generateEventTimelineBtn');
+        const eventTimelineLoadingIndicator = document.getElementById('eventTimelineLoadingIndicator');
+        const generatedEventTimelineDiv = document.getElementById('generatedEventTimeline');
+        const eventTimelineText = document.getElementById('eventTimelineText');
+        
+        const vowInput = document.getElementById('vowInput');
+        const generateVowBtn = document.getElementById('generateVowBtn');
+        const vowLoadingIndicator = document.getElementById('vowLoadingIndicator');
+        const generatedVowDiv = document.getElementById('generatedVow');
+        const vowText = document.getElementById('vowText');
+        
+        const cullingInput = document.getElementById('cullingInput');
+        const generateCullingBtn = document.getElementById('generateCullingBtn');
+        const cullingLoadingIndicator = document.getElementById('cullingLoadingIndicator');
+        const generatedCullingDiv = document.getElementById('generatedCulling');
+        const cullingText = document.getElementById('cullingText');
+        
+        const albumSequenceInput = document.getElementById('albumSequenceInput');
+        const generateAlbumSequenceBtn = document.getElementById('generateAlbumSequenceBtn');
+        const albumSequenceLoadingIndicator = document.getElementById('albumSequenceLoadingIndicator');
+        const generatedAlbumSequenceDiv = document.getElementById('generatedAlbumSequence');
+        const albumSequenceText = document.getElementById('albumSequenceText');
+        
+        const faqInput = document.getElementById('faqInput');
+        const generateFaqBtn = document.getElementById('generateFaqBtn');
+        const faqLoadingIndicator = document.getElementById('faqLoadingIndicator');
+        const generatedFaqDiv = document.getElementById('generatedFaq');
+        const faqText = document.getElementById('faqText');
+
+        const locationInput = document.getElementById('locationInput');
+        const generateLocationBtn = document.getElementById('generateLocationBtn');
+        const locationLoadingIndicator = document.getElementById('locationLoadingIndicator');
+        const generatedLocationDiv = document.getElementById('generatedLocation');
+        const locationText = document.getElementById('locationText');
+
+        const paletteInput = document.getElementById('paletteInput');
+        const generatePaletteBtn = document.getElementById('generatePaletteBtn');
+        const paletteLoadingIndicator = document.getElementById('paletteLoadingIndicator');
+        const generatedPaletteDiv = document.getElementById('generatedPalette');
+        const paletteText = document.getElementById('paletteText');
+        
+        
+        let userApiKey = '';
+
+        // --- UI Functions ---
+
+        /**
+         * Switches between the 'AI Tools' and 'API Settings' tabs.
+         * @param {string} tabId - The ID of the tab to show ('shotlist' or 'settings').
+         */
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(tabId + 'Content').classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            const activeBtn = document.getElementById(tabId + 'TabBtn');
+            activeBtn.classList.add('active');
+            activeBtn.classList.remove('bg-gray-200', 'text-gray-700');
+        }
+
+        shotlistTabBtn.addEventListener('click', () => showTab('shotlist'));
+        settingsTabBtn.addEventListener('click', () => showTab('settings'));
+
+        /**
+         * Saves the user-provided API key to local storage.
+         */
+        saveApiKeyBtn.addEventListener('click', () => {
+            const key = apiKeyInput.value.trim();
+            if (key) {
+                localStorage.setItem('geminiApiKey', key);
+                userApiKey = key;
+                apiStatusDiv.textContent = 'Kunci API berhasil disimpan!';
+                apiStatusDiv.className = 'text-center text-sm font-semibold p-2 rounded-lg bg-green-100 text-green-800';
+            } else {
+                apiStatusDiv.textContent = 'Kunci API tidak boleh kosong!';
+                apiStatusDiv.className = 'text-center text-sm font-semibold p-2 rounded-lg bg-red-100 text-red-800';
+            }
+        });
+
+        /**
+         * Loads the API key from local storage on page load.
+         */
+        function loadApiKey() {
+            const storedKey = localStorage.getItem('geminiApiKey');
+            if (storedKey) {
+                userApiKey = storedKey;
+                apiKeyInput.value = storedKey;
+                apiStatusDiv.textContent = 'Kunci API sudah tersimpan.';
+                apiStatusDiv.className = 'text-center text-sm font-semibold p-2 rounded-lg bg-green-100 text-green-800';
+            } else {
+                apiStatusDiv.textContent = 'Belum ada kunci API yang tersimpan.';
+                apiStatusDiv.className = 'text-center text-sm font-semibold p-2 rounded-lg bg-red-100 text-red-800';
+            }
+        }
+        
+        /**
+         * Sets up the accordion-style dropdowns for each AI tool.
+         */
+        function setupDropdowns() {
+            document.querySelectorAll('.dropdown-toggle').forEach(button => {
+                button.addEventListener('click', () => {
+                    const content = button.nextElementSibling;
+                    const arrow = button.querySelector('svg');
+                    const isOpening = !content.classList.contains('open');
+
+                    // Close all other dropdowns
+                    document.querySelectorAll('.dropdown-content.open').forEach(c => c.classList.remove('open'));
+                    document.querySelectorAll('.dropdown-toggle svg.rotate-180').forEach(a => a.classList.remove('rotate-180'));
+                    
+                    // Open the clicked dropdown if it was closed
+                    if (isOpening) {
+                        content.classList.add('open');
+                        arrow.classList.add('rotate-180');
+                    }
+                });
+            });
+        }
+        
+        /**
+         * Displays a custom modal alert for errors or warnings.
+         * @param {string} title - The title of the alert.
+         * @param {string} message - The message body of the alert.
+         */
+        function showApiAlert(title, message) {
+            // Remove any existing alert
+            const existingAlert = document.querySelector('.api-alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+
+            const alertMessage = document.createElement('div');
+            alertMessage.className = 'api-alert fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50';
+            alertMessage.innerHTML = `
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-red-500 max-w-sm text-center">
+                    <p class="text-lg font-semibold text-red-700 mb-4">${title}</p>
+                    <p class="mb-4">${message}</p>
+                    <button class="bg-red-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-red-700 transition duration-300" onclick="this.closest('.api-alert').remove()">OK</button>
+                </div>
+            `;
+            document.body.appendChild(alertMessage);
+        }
+
+        // --- API & Data Display Functions ---
+
+        /**
+         * Calls the Gemini API with exponential backoff for retries.
+         * @param {string} apiUrl - The full API URL including the key.
+         * @param {object} payload - The request payload.
+         * @returns {Promise<string>} The generated text from the API.
+         */
+        async function callGeminiApi(apiUrl, payload) {
+            let retryCount = 0;
+            const maxRetries = 5;
+            let delay = 1000; // 1 second
+
+            while (retryCount < maxRetries) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.candidates?.[0]?.content?.parts?.[0]?.text) {
+                            return result.candidates[0].content.parts[0].text;
+                        } else {
+                            // Handle cases where the response is valid but content is blocked or empty
+                            const finishReason = result.candidates?.[0]?.finishReason;
+                            if (finishReason === 'SAFETY') {
+                                return 'Maaf, permintaan Anda tidak dapat diproses karena melanggar kebijakan keamanan. Coba dengan prompt yang berbeda.';
+                            }
+                            throw new Error('API response format is incorrect or content is empty.');
+                        }
+                    } else {
+                         const errorBody = await response.json();
+                         console.error("API Error:", errorBody);
+                         throw new Error(`API call failed with status: ${response.status}. ${errorBody?.error?.message || 'Unknown error'}`);
+                    }
+                } catch (error) {
+                    console.error(`Attempt ${retryCount + 1} failed:`, error.message);
+                    retryCount++;
+                    if (retryCount >= maxRetries) {
+                       throw error; // Rethrow the last error
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; // Exponential backoff
+                }
+            }
+        }
+        
+        /**
+         * Displays generated list items with checkboxes.
+         * @param {HTMLElement} listElement - The container element for the list.
+         * @param {string} text - The raw text from the API, with items separated by newlines.
+         * @param {string} color - The Tailwind color name (e.g., 'purple-600').
+         */
+        function displayGeneratedListItems(listElement, text, color) {
+            listElement.innerHTML = '';
+            // Use a more robust regex to split by newlines while handling markdown lists
+            const lines = text.split(/\n(?=\d+\. |\* |- )/).filter(line => line.trim().length > 0);
+            lines.forEach(line => {
+                const cleanText = line.trim();
+                const listItem = document.createElement('div');
+                listItem.className = 'py-2';
+                // Use a simple div for rich text instead of a label/checkbox
+                const contentDiv = document.createElement('div');
+                contentDiv.className = `text-sm md:text-base text-gray-800`;
+                // Basic markdown to HTML conversion for bold text
+                contentDiv.innerHTML = cleanText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                listItem.appendChild(contentDiv);
+                listElement.appendChild(listItem);
+            });
+        }
+        
+        /**
+         * Displays technical tips in a list format.
+         * @param {HTMLElement} listElement - The UL element for the tips.
+         * @param {HTMLElement} titleElement - The H3 title element for the section.
+         * @param {string} text - The raw text for the tips.
+         */
+        function displayTechnicalTips(listElement, titleElement, text) {
+            listElement.innerHTML = '';
+            if (text && text.trim()) {
+                titleElement.classList.remove('hidden');
+                // Basic markdown to HTML conversion
+                const htmlContent = text.trim()
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/(\*|- |(\d+\. ))(.*?)\n/g, '<li class="py-1 list-disc list-inside text-sm md:text-base">$3</li>')
+                    .replace(/<\/li>\n<li/g, '</li><li'); // Fix newline issues between list items
+                listElement.innerHTML = htmlContent;
+            } else {
+                titleElement.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Displays generated text content in a single element, parsing basic markdown.
+         * @param {HTMLElement} element - The element to display the text in.
+         * @param {string} text - The text to display.
+         */
+        function displayGeneratedText(element, text) {
+            // Basic markdown to HTML for bolding and lists
+            const htmlContent = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/^- (.*$)/gm, '<li class="list-disc list-inside mb-2">$1</li>')
+                .replace(/^\* (.*$)/gm, '<li class="list-disc list-inside mb-2">$1</li>')
+                .replace(/^\d+\. (.*$)/gm, '<li class="list-decimal list-inside mb-2">$1</li>');
+            element.innerHTML = htmlContent;
+        }
+
+        /**
+         * A generic handler for all AI generation buttons.
+         * @param {object} config - Configuration object for the specific AI tool.
+         */
+        async function handleGenerateClick(config) {
+            const { inputEl, loadingEl, outputDivEl, outputTextEl, outputListEl, promptTemplate, errorMsg, apiKey } = config;
+            
+            const prompt = inputEl.value.trim();
+            if (!apiKey) {
+                showApiAlert('Peringatan!', 'Silakan masukkan kunci API Anda di tab Pengaturan API.');
+                return;
+            }
+            if (prompt === '') {
+                showApiAlert('Peringatan!', 'Input tidak boleh kosong.');
+                return;
+            }
+
+            loadingEl.classList.remove('hidden');
+            outputDivEl.classList.add('hidden');
+            
+            const fullPrompt = promptTemplate(prompt);
+            const payload = { contents: [{ role: "user", parts: [{ text: fullPrompt }] }] };
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            try {
+                const generatedText = await callGeminiApi(apiUrl, payload);
+                
+                if (config.isShotlist) {
+                    const parts = generatedText.split('--- TIPS TEKNIS ---');
+                    displayGeneratedListItems(outputListEl, parts[0] ? parts[0].trim() : '', 'purple-600');
+                    displayTechnicalTips(technicalTipsItems, technicalTipsTitle, parts[1] ? parts[1].trim() : '');
+                } else {
+                    displayGeneratedText(outputTextEl, generatedText);
+                }
+
+            } catch (error) {
+                console.error("Error calling Gemini API:", error);
+                const errorMessage = `${errorMsg} Error: ${error.message}`;
+                if (outputTextEl) {
+                    displayGeneratedText(outputTextEl, errorMessage);
+                } else if (outputListEl) {
+                     displayGeneratedListItems(outputListEl, errorMessage, 'red-600');
+                }
+            } finally {
+                loadingEl.classList.add('hidden');
+                outputDivEl.classList.remove('hidden');
+            }
+        }
+
+        // --- Event Listeners for AI Tools with ENHANCED Prompts ---
+
+        generateBtn.addEventListener('click', () => handleGenerateClick({
+            inputEl: promptInput, loadingEl: loadingIndicator, outputDivEl: generatedShotlistDiv, 
+            outputListEl: generatedListItems, apiKey: userApiKey, isShotlist: true,
+            promptTemplate: p => `Anda adalah asisten fotografer pernikahan profesional. Berdasarkan deskripsi berikut: "${p}", buatlah daftar foto (shot list) yang detail dan komprehensif. Berikan minimal 10 ide shot unik. Untuk setiap ide, sertakan: 1. **Judul Shot**: Nama yang deskriptif. 2. **Deskripsi Momen**: Penjelasan singkat tentang apa yang harus ditangkap. 3. **Tips Pro**: Saran tentang sudut pengambilan, emosi yang dicari, atau interaksi dengan subjek. Setelah daftar shot, pisahkan dengan baris "--- TIPS TEKNIS ---". Di bagian tips teknis, berikan saran mendalam mengenai: 1. **Pengaturan Kamera**: Rekomendasi Aperture, ISO, dan Shutter Speed untuk kondisi umum yang relevan. 2. **Pencahayaan**: Saran penggunaan flash, reflector, atau cahaya alami. 3. **Komposisi**: Ide komposisi seperti rule of thirds, leading lines, dll.`,
+            errorMsg: 'Gagal membuat shotlist.'
+        }));
+
+        generatePoseBtn.addEventListener('click', () => handleGenerateClick({
+            inputEl: poseInput, loadingEl: poseLoadingIndicator, outputDivEl: generatedPoseDiv, 
+            outputTextEl: poseText, apiKey: userApiKey,
+            promptTemplate: p => `Anda adalah seorang pengarah gaya profesional. Berdasarkan deskripsi pasangan dan lokasi: "${p}", berikan minimal 7 ide pose yang kreatif dan emosional. Untuk setiap pose, berikan: 1. **Nama Pose**: Judul yang mudah diingat (misal: "Bisikan Rahasia"). 2. **Arahan untuk Pasangan**: Instruksi langkah-demi-langkah yang jelas untuk pasangan. 3. **Tips Fotografer**: Saran untuk fotografer mengenai angle, framing, dan cara menangkap emosi yang tulus, bukan kaku. 4. **Ilustrasi Emoji**: Gunakan emoji untuk menggambarkan pose tersebut.`,
+            errorMsg: 'Gagal membuat ide pose.'
+        }));
+
+        generateReelsBtn.addEventListener('click', () => handleGenerateClick({
+            inputEl: reelsInput, loadingEl: reelsLoadingIndicator, outputDivEl: generatedReelsDiv, 
+            outputTextEl: reelsText, apiKey: userApiKey,
+            promptTemplate: p => `Anda adalah seorang content creator spesialis pernikahan. Buatlah skrip video pendek (Reels/TikTok) yang viral berdasarkan tema: "${p}". Skrip harus sangat detail dan terstruktur sebagai berikut: **Judul Video**: [Judul yang menarik perhatian] **Audio/Musik**: [Saran jenis musik atau lagu yang sedang tren] **Durasi Total**: [Estimasi durasi, misal: 15 detik] --- **Scene 1 (0-3 detik)**: - **Visual**: Deskripsi adegan secara detail. - **Teks di Layar**: Teks yang muncul di layar. --- **Scene 2 (4-7 detik)**: - **Visual**: Deskripsi adegan selanjutnya. - **Teks di Layar**: Teks selanjutnya. --- [Lanjutkan untuk beberapa scene lagi] --- **Call to Action (CTA)**: [Ajakan untuk audiens, misal: "Simpan untuk inspirasi pernikahanmu!" atau "Link di bio untuk portofolio."].`,
+            errorMsg: 'Gagal membuat skrip.'
+        }));
+
+        generateEditingStyleBtn.addEventListener('click', () => handleGenerateClick({
+            inputEl: editingStyleInput, loadingEl: editingStyleLoadingIndicator, outputDivEl: generatedEditingStyleDiv, 
+            outputTextEl: editingStyleText, apiKey: userApiKey,
+            promptTemplate: p => `Anda adalah seorang editor foto profesional. Berdasarkan mood/tema berikut: "${p}", berikan analisis gaya editing yang komprehensif. Jawaban harus mencakup: 1. **Nama Gaya**: Misal, "Moody & Cinematic", "Light & Airy", "Warm & Rustic". 2. **Karakteristik Utama**: Jelaskan 3-5 ciri khas gaya ini. 3. **Palet Warna Kunci**: Berikan 5-6 kode warna HEX yang mendominasi gaya ini, beserta contoh visualnya (misal: 🟩 #3A5F0B (Hijau Hutan)). 4. **Tips Pengaturan di Lightroom/Software Serupa**: - **Tone Curve**: Saran bentuk kurva (misal: S-curve yang landai). - **HSL/Color Mixer**: Warna apa yang harus digeser (Hue), dijenuhkan (Saturation), atau diterangkan (Luminance). - **White Balance**: Saran (misal: Sedikit hangat/kuning). - **Grain**: Apakah perlu menambahkan grain dan seberapa banyak. 5. **Cocok Untuk**: Jelaskan jenis foto atau lokasi apa yang paling cocok dengan gaya ini.`,
+            errorMsg: 'Gagal membuat saran gaya editing.'
+        }));
+        
+        generateEventTimelineBtn.addEventListener('click', () => handleGenerateClick({
+            inputEl: eventTimelineInput, loadingEl: eventTimelineLoadingIndicator, outputDivEl: generatedEventTimelineDiv, 
+            outputTextEl: eventTimelineText, apiKey: userApiKey,
+            promptTemplate: p => `Anda adalah seorang koordinator pernikahan berpengalaman. Berdasarkan detail acara: "${p}", buatlah timeline fotografi yang sangat terperinci dalam format tabel markdown. Tabel harus memiliki kolom berikut: | Waktu (Estimasi) | Acara | Shot Penting yang Harus Diambil | Catatan untuk Fotografer (Peralatan, Lokasi, Koordinasi) |. Pastikan untuk menyertakan buffer time dan saran untuk momen-momen tak terduga.`,
+            errorMsg: 'Gagal membuat timeline.'
+        }));
+        
+        generateVowBtn.addEventListener('click', () => handleGenerateClick({
+            inputEl: vowInput, loadingEl: vowLoadingIndicator, outputDivEl: generatedVowDiv, 
+            outputTextEl: vowText, apiKey: userApiKey,
+            promptTemplate: p => `Anda adalah seorang penulis pidato yang empatik. Berdasarkan poin-poin berikut: "${p}", tulis draf skrip janji nikah (vow) atau pidato yang menyentuh dan personal. Strukturkan skrip dengan jelas: 1. **Pembukaan**: Kalimat pembuka yang hangat dan menarik perhatian. 2. **Isi Pidato**: Kembangkan setiap poin yang diberikan pengguna menjadi paragraf yang bermakna. Gunakan cerita atau anekdot singkat jika memungkinkan. 3. **Penutup**: Kalimat penutup yang kuat dan berkesan. Setelah skrip, tambahkan bagian **Tips Penyampaian** yang berisi saran tentang jeda, kontak mata, dan intonasi.`,
+            errorMsg: 'Gagal membuat skrip.'
+        }));
+        
+        generateCullingBtn.addEventListener('click', () => handleGenerateClick({
+            inputEl: cullingInput, loadingEl: cullingLoadingIndicator, outputDivEl: generatedCullingDiv, 
+            outputTextEl: cullingText, apiKey: userApiKey,
+            promptTemplate: p => `Anda adalah seorang kurator foto profesional. Berdasarkan kriteria: "${p}", berikan panduan culling (pemilihan foto) yang detail dalam bentuk checklist. Bagi checklist menjadi tiga kategori utama: **1. Kriteria Teknis (Wajib Lolos)**, **2. Kriteria Emosional & Momen**, dan **3. Kriteria Penceritaan (Storytelling)**. Untuk setiap poin dalam checklist, berikan penjelasan singkat mengapa itu penting. Berikan minimal 10 poin total.`,
+            errorMsg: 'Gagal membuat tips culling.'
+        }));
+        
+        generateAlbumSequenceBtn.addEventListener('click', () => handleGenerateClick({
+            inputEl: albumSequenceInput, loadingEl: albumSequenceLoadingIndicator, outputDivEl: generatedAlbumSequenceDiv, 
+            outputTextEl: albumSequenceText, apiKey: userApiKey,
+            promptTemplate: p => `Anda adalah seorang desainer album foto naratif. Berdasarkan momen-momen kunci: "${p}", rancanglah sebuah alur cerita (story flow) untuk album pernikahan. Sajikan dalam format bab, seperti sebuah buku cerita. Untuk setiap bab: 1. **Judul Bab**: Berikan judul yang puitis (misal: "Bab 1: Fajar Sebuah Janji"). 2. **Isi Bab**: Jelaskan momen apa saja yang masuk dalam bab ini. 3. **Foto Pahlawan (Hero Shot)**: Sarankan satu foto kunci yang harus menjadi sorotan utama di bab tersebut (misal: foto detail gaun pengantin yang tergantung di jendela). Buatlah minimal 5 bab.`,
+            errorMsg: 'Gagal membuat saran urutan album.'
+        }));
+        
+        generateFaqBtn.addEventListener('click', () => handleGenerateClick({
+            inputEl: faqInput, loadingEl: faqLoadingIndicator, outputDivEl: generatedFaqDiv, 
+            outputTextEl: faqText, apiKey: userApiKey,
+            promptTemplate: p => `Anda adalah seorang manajer studio fotografi yang berpengalaman. Berdasarkan topik: "${p}", buatlah daftar Pertanyaan yang Sering Diajukan (FAQ) beserta jawabannya yang profesional dan menenangkan untuk klien. Format setiap item sebagai berikut: **P: [Pertanyaan dari sudut pandang klien]** **J: [Jawaban yang detail, jelas, dan membangun kepercayaan. Jelaskan "mengapa" di balik kebijakan Anda jika perlu.]** Berikan minimal 7 pasang tanya jawab.`,
+            errorMsg: 'Gagal membuat FAQ.'
+        }));
+
+        generateLocationBtn.addEventListener('click', () => handleGenerateClick({
+            inputEl: locationInput, loadingEl: locationLoadingIndicator, outputDivEl: generatedLocationDiv, 
+            outputTextEl: locationText, apiKey: userApiKey,
+            promptTemplate: p => `Anda adalah seorang pencari lokasi (location scout) ahli. Berdasarkan deskripsi: "${p}", berikan 3-5 rekomendasi lokasi foto yang spesifik dan menarik. Untuk setiap lokasi, berikan detail berikut: 1. **Nama Lokasi**: Nama tempat yang spesifik. 2. **Deskripsi & Keunikan**: Jelaskan apa yang membuat lokasi ini spesial (pemandangan, arsitektur, suasana). 3. **Pertimbangan (Pro & Kontra)**: Sebutkan kelebihan (misal: sepi, gratis) dan kekurangan (misal: butuh izin, ramai saat akhir pekan). 4. **Waktu Terbaik**: Sarankan waktu terbaik untuk pemotretan (misal: Golden hour sore hari). 5. **Link Pencarian**: Berikan teks yang bisa disalin-tempel ke Google Maps (misal: "Curug Malela, Bandung Barat").`,
+            errorMsg: 'Gagal mencari lokasi.'
+        }));
+
+        generatePaletteBtn.addEventListener('click', () => handleGenerateClick({
+            inputEl: paletteInput, loadingEl: paletteLoadingIndicator, outputDivEl: generatedPaletteDiv, 
+            outputTextEl: paletteText, apiKey: userApiKey,
+            promptTemplate: p => `Anda adalah seorang colorist film. Berdasarkan tema foto berikut: "${p}", buatlah sebuah palet warna yang harmonis dan berkarakter. Sajikan jawaban dengan format berikut: **Nama Palet**: [Nama yang deskriptif, misal: "Pastel Musim Semi"] **Deskripsi Mood**: [Jelaskan suasana yang diciptakan oleh palet ini] **Warna-warna dalam Palet**: - 🎨 **[Nama Warna]** - \`[Kode HEX]\` - *Deskripsi*: [Jelaskan peran warna ini dalam palet]. Berikan minimal 5 warna.`,
+            errorMsg: 'Gagal membuat palet warna.'
+        }));
+        
+        // --- Initial Setup on Page Load ---
+        window.onload = () => {
+            loadApiKey();
+            setupDropdowns();
+        };
+        
+    </script>
+</body>
+</html>
